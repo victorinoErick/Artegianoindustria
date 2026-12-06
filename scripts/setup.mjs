@@ -1,6 +1,6 @@
-import { neon } from '@neondatabase/serverless';
+import postgres from 'postgres';
 import bcrypt from 'bcryptjs';
-const sql = neon(process.env.DATABASE_URL);
+const sql = postgres(process.env.DATABASE_URL);
 
 await sql`create table if not exists users(
   id serial primary key,
@@ -58,3 +58,4 @@ const hash = await bcrypt.hash(pw, 10);
 await sql`insert into users(username,name,password_hash,role) values(${u},${name},${hash},'admin')
   on conflict (username) do update set password_hash = excluded.password_hash, role = 'admin', active = true`;
 console.log('Banco pronto. Admin:', u);
+await sql.end();

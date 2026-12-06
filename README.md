@@ -1,7 +1,7 @@
 # Artegiano Indústria · Controle de ponto
 
 Cópia do sistema de ponto da Artegiano adaptada para a indústria.
-Next.js 16 + Postgres (Neon) + login por usuário e senha validado no servidor.
+Next.js 16 + Postgres (Railway) + login por usuário e senha validado no servidor.
 
 ## O que mudou em relação ao sistema da loja
 - **Pagamento:** R$ 120 por 8 horas (R$ 15,00/hora), igual todos os dias, proporcional às horas trabalhadas. Editável em **Ajustes** ("R$ por 8 horas de trabalho"). Sem regra especial por usuário.
@@ -11,18 +11,20 @@ Next.js 16 + Postgres (Neon) + login por usuário e senha validado no servidor.
   - O ponto de admin não entra na folha de pagamento nem nos gráficos (só funcionários).
 - **Adiantamentos:** nova aba. "Teve algum adiantamento? Sim" → funcionário, valor, data e observação. O valor entra no saldo da pessoa e é **descontado automaticamente ao marcar os dias como pagos** (primeiro os dias mais antigos), até zerar. O desconto nunca passa do valor dos dias pagos; o que sobrar continua como saldo. Desfazer um pagamento devolve o desconto ao saldo.
 
-## Rodar na Vercel (passo a passo)
+## Rodar na Railway (passo a passo)
 1. Suba esta pasta para um repositório no GitHub.
-2. Na Vercel: **Add New → Project** e importe o repositório.
-3. Aba **Storage** do projeto: crie/conecte um banco **Neon (Postgres)** novo (não reutilize o da loja). Isso cria `DATABASE_URL` sozinha.
-4. Em **Settings → Environment Variables**, adicione `SESSION_SECRET` (valor aleatório longo: `openssl rand -base64 32`).
-5. Faça o deploy.
-6. Crie as tabelas e o acesso do Fernando (uma vez, no seu computador):
+2. Na Railway: **New Project → Deploy from GitHub repo** e escolha o repositório.
+3. No mesmo projeto: **New → Database → Add PostgreSQL**.
+4. No serviço do app, aba **Variables**: `DATABASE_URL` = `${{Postgres.DATABASE_URL}}` (referência ao banco) e `SESSION_SECRET` = valor aleatório longo (`openssl rand -base64 32`).
+5. Em **Settings → Networking**, clique em **Generate Domain**.
+6. Crie as tabelas e o acesso do Fernando (uma vez, no seu computador). Use a URL **pública** do banco (serviço Postgres → Variables → `DATABASE_PUBLIC_URL`):
    ```bash
-   npm i -g vercel && vercel link && vercel env pull .env.local
-   echo 'ADMIN_USERNAME=fernando.artegiano' >> .env.local
-   echo 'ADMIN_NAME=Fernando' >> .env.local
-   echo 'ADMIN_PASSWORD=uma-senha-forte-aqui' >> .env.local
+   cat > .env.local <<'EOF'
+   DATABASE_URL=cole-aqui-o-DATABASE_PUBLIC_URL
+   ADMIN_USERNAME=fernando.artegiano
+   ADMIN_NAME=Fernando
+   ADMIN_PASSWORD=uma-senha-forte-aqui
+   EOF
    npm install && npm run db:setup
    ```
    A senha **não fica no código**: o `db:setup` guarda só o hash (bcrypt). Rodar de novo com outra `ADMIN_PASSWORD` redefine a senha (serve como recuperação). Depois, o Fernando pode trocar a própria senha na aba **Equipe → Trocar senha**.
